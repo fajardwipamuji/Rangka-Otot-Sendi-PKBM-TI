@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>IPAS Kelas 6: Sistem Gerak (Rangka, Sendi, Otot)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4F46E5; /* Indigo */
+            --secondary: #10B981; /* Emerald */
+            --accent: #F59E0B; /* Amber */
+            --background: #F3F4F6; /* Gray 100 */
+            --text: #1F2937; /* Gray 800 */
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .title-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #E5E7EB; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #9CA3AF; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6B7280; 
+        }
+
+        /* Animations */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bounce-hover:hover {
+            transform: translateY(-5px);
+            transition: transform 0.2s ease;
+        }
+
+        /* Nav Tab Styles */
+        .nav-tab {
+            transition: all 0.3s ease;
+        }
+        .nav-tab.active {
+            background-color: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transform: scale(1.05);
+        }
+
+        /* Simulation Card Styles */
+        .sim-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f3f4f6 100%);
+            border: 2px solid #e5e7eb;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .sim-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary);
+        }
+
+        /* Quiz Styles */
+        .option-btn {
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        .option-btn:hover {
+            background-color: #E0E7FF; /* Indigo 100 */
+            border-color: #A5B4FC; /* Indigo 300 */
+        }
+        .option-btn.selected {
+            background-color: #C7D2FE; /* Indigo 200 */
+            border-color: var(--primary);
+            font-weight: bold;
+        }
+        .option-btn.correct {
+            background-color: #D1FAE5; /* Emerald 100 */
+            border-color: var(--secondary);
+            color: #065F46; /* Emerald 900 */
+        }
+        .option-btn.wrong {
+            background-color: #FEE2E2; /* Red 100 */
+            border-color: #EF4444; /* Red 500 */
+            color: #7F1D1D; /* Red 900 */
+        }
+
+        /* Custom shapes for simulations */
+        .bone {
+            background-color: #f8f9fa;
+            background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Spongy_bone.jpg/200px-Spongy_bone.jpg');
+            background-size: cover;
+            background-blend-mode: luminosity;
+            border: 2px solid #dee2e6;
+            border-radius: 20px;
+            position: relative;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+        .bone::before, .bone::after {
+            content: '';
+            position: absolute;
+            background-color: #f8f9fa;
+            background-image: inherit;
+            background-size: cover;
+            background-blend-mode: luminosity;
+            border: 2px solid #dee2e6;
+            border-radius: 50%;
+        }
+        
+        .muscle {
+            background: linear-gradient(90deg, rgba(239,68,68,0.9) 0%, rgba(220,38,38,0.9) 50%, rgba(239,68,68,0.9) 100%), url('https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Skeletal_muscle_-_longitudinal_section.jpg/200px-Skeletal_muscle_-_longitudinal_section.jpg');
+            background-size: cover;
+            background-blend-mode: multiply;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+            border: 1px solid #7f1d1d;
+        }
+        .muscle.contracted {
+            width: 70%;
+            height: 40px !important;
+            margin: 0 auto;
+            border-radius: 30px;
+            background: linear-gradient(90deg, rgba(220,38,38,0.9) 0%, rgba(185,28,28,0.9) 50%, rgba(220,38,38,0.9) 100%), url('https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Skeletal_muscle_-_longitudinal_section.jpg/200px-Skeletal_muscle_-_longitudinal_section.jpg');
+            background-size: cover;
+            background-blend-mode: multiply;
+        }
+
+        /* Joint Animations */
+        .joint-container {
+            perspective: 1000px;
+        }
+        .hinge-joint {
+            transform-origin: top center;
+            transition: transform 0.5s ease-in-out;
+        }
+        .hinge-joint.bent {
+            transform: rotateX(60deg);
+        }
+        .ball-joint {
+            transition: transform 0.5s linear;
+        }
+        .ball-joint.rotating {
+            animation: rotate3d 2s infinite linear;
+        }
+        @keyframes rotate3d {
+            from { transform: rotate3d(1, 1, 1, 0deg); }
+            to { transform: rotate3d(1, 1, 1, 360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <header class="bg-indigo-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center">
+            <div class="flex items-center space-x-3 mb-4 md:mb-0">
+                <div class="bg-white text-indigo-600 rounded-full p-2 w-12 h-12 flex items-center justify-center text-2xl shadow-inner">
+                    <i class="fa-solid fa-child-reaching"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-bold title-font tracking-wide">Sistem Gerak Manusia</h1>
+                    <p class="text-indigo-200 text-sm font-semibold">IPAS Kelas 6 - PKBM Tunas Ilmu</p>
+                </div>
+            </div>
+            
+            <nav class="flex space-x-2 bg-indigo-700 p-1 rounded-xl">
+                <button onclick="switchTab('materi')" id="btn-materi" class="nav-tab active px-4 py-2 rounded-lg font-bold text-sm md:text-base flex items-center space-x-2">
+                    <i class="fa-solid fa-book-open"></i> <span>Materi</span>
+                </button>
+                <button onclick="switchTab('simulasi')" id="btn-simulasi" class="nav-tab text-indigo-100 hover:text-white px-4 py-2 rounded-lg font-bold text-sm md:text-base flex items-center space-x-2">
+                    <i class="fa-solid fa-gamepad"></i> <span>Simulasi</span>
+                </button>
+                <button onclick="switchTab('kuis')" id="btn-kuis" class="nav-tab text-indigo-100 hover:text-white px-4 py-2 rounded-lg font-bold text-sm md:text-base flex items-center space-x-2">
+                    <i class="fa-solid fa-clipboard-question"></i> <span>Kuis</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto px-4 py-8 max-w-5xl">
+        
+        <!-- ==================== TAB MATERI ==================== -->
+        <section id="tab-materi" class="fade-in block">
+            <div class="text-center mb-10">
+                <h2 class="text-4xl font-bold text-indigo-800 title-font mb-4">Aktor Dibalik Bentuk Tubuh Kita</h2>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">Tahukah kamu bagaimana kita bisa berlari, melompat, atau sekadar memegang pensil? Semua itu bisa terjadi karena adanya kerja sama antara <b>Rangka</b>, <b>Sendi</b>, dan <b>Otot</b>.</p>
+            </div>
+
+            <!-- Rangka -->
+            <div class="bg-white rounded-2xl shadow-md p-6 md:p-8 mb-8 border-l-8 border-blue-500 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 text-blue-100 opacity-50 text-9xl z-0">
+                    <i class="fa-solid fa-bone"></i>
+                </div>
+                <div class="relative z-10 flex flex-col lg:flex-row gap-8 items-start">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <div class="bg-blue-100 text-blue-600 p-3 rounded-full text-2xl">
+                                <i class="fa-solid fa-skull"></i>
+                            </div>
+                            <h3 class="text-3xl font-bold text-blue-700 title-font">1. Rangka (Tulang)</h3>
+                        </div>
+                        <p class="text-gray-700 text-lg mb-4">Rangka adalah susunan tulang-tulang yang saling bersambungan. Pada tubuh kita terdapat sekitar 206 tulang lho!</p>
+                        
+                        <h4 class="font-bold text-xl text-gray-800 mb-2 mt-6">Fungsi Rangka:</h4>
+                        <ul class="grid grid-cols-1 gap-4 mb-6">
+                            <li class="flex items-start space-x-2 bg-blue-50 p-3 rounded-lg">
+                                <i class="fa-solid fa-check text-blue-500 mt-1"></i>
+                                <span>Memberi bentuk tubuh (coba bayangkan jika kita tidak punya tulang, pasti tubuh kita seperti jeli!)</span>
+                            </li>
+                            <li class="flex items-start space-x-2 bg-blue-50 p-3 rounded-lg">
+                                <i class="fa-solid fa-check text-blue-500 mt-1"></i>
+                                <span>Menopang tubuh agar bisa berdiri tegak.</span>
+                            </li>
+                            <li class="flex items-start space-x-2 bg-blue-50 p-3 rounded-lg">
+                                <i class="fa-solid fa-check text-blue-500 mt-1"></i>
+                                <span>Melindungi organ penting (Tengkorak melindungi otak, Tulang rusuk melindungi jantung & paru-paru).</span>
+                            </li>
+                            <li class="flex items-start space-x-2 bg-blue-50 p-3 rounded-lg">
+                                <i class="fa-solid fa-check text-blue-500 mt-1"></i>
+                                <span>Tempat melekatnya otot.</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="w-full lg:w-5/12 flex flex-col items-center justify-center bg-blue-50 p-4 rounded-xl border border-blue-100">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Human_skeleton_front_en.svg/400px-Human_skeleton_front_en.svg.png" crossorigin="anonymous" alt="Rangka Manusia Realistis" class="max-h-[500px] w-auto object-contain drop-shadow-2xl rounded-lg" onerror="this.src='https://placehold.co/400x600/e0f2fe/1e3a8a?text=Gambar+Rangka+Lengkap'">
+                        <p class="text-sm text-blue-700 mt-3 font-semibold text-center">Sistem Rangka Manusia Dewasa</p>
+                    </div>
+                </div>
+
+                <div class="relative z-10 mt-8">
+                    <h4 class="font-bold text-xl text-gray-800 mb-4 text-center">Bagian Rangka Manusia:</h4>
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div class="flex-1 bg-white shadow-sm border border-gray-200 p-5 rounded-2xl text-center bounce-hover">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Human_skull_side_bones.svg/300px-Human_skull_side_bones.svg.png" crossorigin="anonymous" alt="Tengkorak" class="h-32 mx-auto mb-4 object-contain" onerror="this.src='https://placehold.co/200x200/ffffff/3b82f6?text=Tengkorak'">
+                            <h5 class="font-bold text-lg text-blue-800">Rangka Kepala (Tengkorak)</h5>
+                            <p class="text-sm text-gray-600 mt-2">Melindungi otak, mata, dan telinga bagian dalam. Terdiri dari tulang pipih yang kuat.</p>
+                        </div>
+                        <div class="flex-1 bg-white shadow-sm border border-gray-200 p-5 rounded-2xl text-center bounce-hover">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Human_rib_cage.svg/300px-Human_rib_cage.svg.png" crossorigin="anonymous" alt="Tulang Rusuk" class="h-32 mx-auto mb-4 object-contain" onerror="this.src='https://placehold.co/200x200/ffffff/3b82f6?text=Badan'">
+                            <h5 class="font-bold text-lg text-blue-800">Rangka Badan</h5>
+                            <p class="text-sm text-gray-600 mt-2">Tulang belakang, dada, dan panggul. Berfungsi vital melindungi jantung & paru-paru.</p>
+                        </div>
+                        <div class="flex-1 bg-white shadow-sm border border-gray-200 p-5 rounded-2xl text-center bounce-hover">
+                             <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Human_arm_bones_diagram.svg/300px-Human_arm_bones_diagram.svg.png" crossorigin="anonymous" alt="Tulang Lengan" class="h-32 mx-auto mb-4 object-contain" onerror="this.src='https://placehold.co/200x200/ffffff/3b82f6?text=Anggota+Gerak'">
+                            <h5 class="font-bold text-lg text-blue-800">Rangka Anggota Gerak</h5>
+                            <p class="text-sm text-gray-600 mt-2">Tulang tangan (atas) dan kaki (bawah) yang didesain untuk bergerak bebas dan beraktivitas.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sendi -->
+            <div class="bg-white rounded-2xl shadow-md p-6 md:p-8 mb-8 border-l-8 border-green-500 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 text-green-100 opacity-50 text-9xl z-0">
+                    <i class="fa-solid fa-link"></i>
+                </div>
+                <div class="relative z-10 flex flex-col lg:flex-row gap-8 items-start">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <div class="bg-green-100 text-green-600 p-3 rounded-full text-2xl">
+                                <i class="fa-solid fa-link"></i>
+                            </div>
+                            <h3 class="text-3xl font-bold text-green-700 title-font">2. Sendi</h3>
+                        </div>
+                        <p class="text-gray-700 text-lg mb-4">Tulang-tulang kita itu kaku, lho. Agar bisa digerakkan, tulang-tulang tersebut dihubungkan oleh <b>Sendi</b>. Sendi adalah tempat bertemunya dua tulang atau lebih.</p>
+                        <div class="bg-green-50 p-4 rounded-lg border border-green-200 mb-4">
+                            <p class="text-sm text-green-800">
+                                <strong>Struktur Sendi:</strong> Ujung tulang pada sendi gerak dilapisi oleh tulang rawan (kartilago) yang licin, dan di dalamnya terdapat cairan sinovial yang bertindak seperti oli pelumas agar tulang tidak bergesekan dan aus saat bergerak.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="w-full lg:w-5/12 flex flex-col justify-center items-center bg-green-50 p-4 rounded-xl border border-green-100">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Joint.svg/600px-Joint.svg.png" crossorigin="anonymous" alt="Struktur Sendi Sinovial" class="max-h-64 object-contain rounded-lg drop-shadow-md bg-white p-2" onerror="this.src='https://placehold.co/400x300/dcfce7/14532d?text=Anatomi+Sendi'">
+                        <p class="text-sm text-green-700 mt-2 font-semibold">Anatomi Sendi Gerak (Sinovial)</p>
+                    </div>
+                </div>
+                    
+                <div class="relative z-10 mt-8">
+                    <h4 class="font-bold text-xl text-gray-800 mb-6 text-center">Macam-macam Sendi Gerak (Diartrosis):</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white shadow-sm p-5 rounded-2xl border border-gray-200 text-center hover:shadow-md transition-shadow">
+                            <div class="h-32 mx-auto mb-4 bg-gray-50 rounded-lg p-2 flex items-center justify-center">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Hinge_joint.svg/300px-Hinge_joint.svg.png" crossorigin="anonymous" alt="Sendi Engsel" class="h-full object-contain mix-blend-multiply" onerror="this.src='https://placehold.co/150x150/ffffff/22c55e?text=Engsel'">
+                            </div>
+                            <h5 class="font-bold text-lg mb-1 text-green-800">Sendi Engsel</h5>
+                            <p class="text-sm text-gray-600">Gerakan 1 arah (seperti engsel pintu terbuka/tertutup).</p>
+                            <p class="text-xs font-bold mt-3 bg-green-100 text-green-800 py-1 px-2 rounded-full inline-block">Contoh: Siku & Lutut</p>
+                        </div>
+                        <div class="bg-white shadow-sm p-5 rounded-2xl border border-gray-200 text-center hover:shadow-md transition-shadow">
+                            <div class="h-32 mx-auto mb-4 bg-gray-50 rounded-lg p-2 flex items-center justify-center">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Pivot_joint.svg/300px-Pivot_joint.svg.png" crossorigin="anonymous" alt="Sendi Putar" class="h-full object-contain mix-blend-multiply" onerror="this.src='https://placehold.co/150x150/ffffff/22c55e?text=Putar'">
+                            </div>
+                            <h5 class="font-bold text-lg mb-1 text-green-800">Sendi Putar</h5>
+                            <p class="text-sm text-gray-600">Tulang satu berputar mengelilingi tulang lain yang diam.</p>
+                            <p class="text-xs font-bold mt-3 bg-green-100 text-green-800 py-1 px-2 rounded-full inline-block">Contoh: Tulang Leher</p>
+                        </div>
+                        <div class="bg-white shadow-sm p-5 rounded-2xl border border-gray-200 text-center hover:shadow-md transition-shadow">
+                            <div class="h-32 mx-auto mb-4 bg-gray-50 rounded-lg p-2 flex items-center justify-center">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Ball-and-socket_joint.svg/300px-Ball-and-socket_joint.svg.png" crossorigin="anonymous" alt="Sendi Peluru" class="h-full object-contain mix-blend-multiply" onerror="this.src='https://placehold.co/150x150/ffffff/22c55e?text=Peluru'">
+                            </div>
+                            <h5 class="font-bold text-lg mb-1 text-green-800">Sendi Peluru</h5>
+                            <p class="text-sm text-gray-600">Gerakan paling bebas ke segala arah (memutar, mengangkat).</p>
+                            <p class="text-xs font-bold mt-3 bg-green-100 text-green-800 py-1 px-2 rounded-full inline-block">Contoh: Bahu & Panggul</p>
+                        </div>
+                        <div class="bg-white shadow-sm p-5 rounded-2xl border border-gray-200 text-center hover:shadow-md transition-shadow">
+                            <div class="h-32 mx-auto mb-4 bg-gray-50 rounded-lg p-2 flex items-center justify-center">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Saddle_joint.svg/300px-Saddle_joint.svg.png" crossorigin="anonymous" alt="Sendi Pelana" class="h-full object-contain mix-blend-multiply" onerror="this.src='https://placehold.co/150x150/ffffff/22c55e?text=Pelana'">
+                            </div>
+                            <h5 class="font-bold text-lg mb-1 text-green-800">Sendi Pelana</h5>
+                            <p class="text-sm text-gray-600">Gerakan 2 arah (seperti orang yang sedang naik kuda).</p>
+                            <p class="text-xs font-bold mt-3 bg-green-100 text-green-800 py-1 px-2 rounded-full inline-block">Contoh: Pangkal Ibu Jari</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Otot -->
+            <div class="bg-white rounded-2xl shadow-md p-6 md:p-8 border-l-8 border-red-500 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 text-red-100 opacity-50 text-9xl z-0">
+                    <i class="fa-solid fa-dumbbell"></i>
+                </div>
+                <div class="relative z-10 flex flex-col lg:flex-row gap-8 items-start mb-10">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-4 mb-4">
+                            <div class="bg-red-100 text-red-600 p-3 rounded-full text-2xl">
+                                <i class="fa-solid fa-dumbbell"></i>
+                            </div>
+                            <h3 class="text-3xl font-bold text-red-700 title-font">3. Otot</h3>
+                        </div>
+                        <p class="text-gray-700 text-lg mb-4">Tulang dan sendi adalah alat gerak pasif yang tidak bisa bergerak sendiri. Mereka butuh alat gerak aktif, yaitu <b>Otot</b>. Otot berupa jaringan seperti daging yang membungkus tulang.</p>
+                        
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg mb-4">
+                            <p class="text-yellow-800"><strong>Mekanisme Gerak:</strong> Otot bekerja berpasangan. Saat satu otot <b>berkontraksi</b> (menegang, memendek, menebal) untuk menarik tulang, otot pasangannya akan <b>berelaksasi</b> (mengendur, memanjang) agar tulang bisa bergerak ke arah yang diinginkan.</p>
+                        </div>
+                    </div>
+                     <div class="w-full lg:w-5/12 flex flex-col justify-center items-center bg-red-50 p-4 rounded-xl border border-red-100">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Human_muscular_system_front.svg/600px-Human_muscular_system_front.svg.png" crossorigin="anonymous" alt="Sistem Otot Manusia Realistis" class="max-h-[450px] w-auto object-contain drop-shadow-xl" onerror="this.src='https://placehold.co/400x500/fee2e2/991b1b?text=Sistem+Otot+Manusia'">
+                        <p class="text-sm text-red-700 mt-3 font-semibold">Sistem Otot Rangka Manusia</p>
+                    </div>
+                </div>
+
+                <div class="relative z-10">
+                    <h4 class="font-bold text-2xl text-gray-800 mb-6 text-center border-b-2 border-gray-100 pb-2">3 Jenis Otot dalam Tubuh:</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        
+                        <!-- Otot Lurik -->
+                        <div class="flex flex-col bg-white p-5 rounded-2xl shadow-sm border border-red-100 hover:-translate-y-1 transition-transform">
+                            <div class="h-40 w-full mb-4 rounded-xl overflow-hidden border-2 border-red-200 relative">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fb/Skeletal_muscle_-_longitudinal_section.jpg/400px-Skeletal_muscle_-_longitudinal_section.jpg" crossorigin="anonymous" alt="Mikroskopis Otot Lurik" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/300x200/fee2e2/ef4444?text=Otot+Lurik'">
+                                <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/70 to-transparent p-2">
+                                    <p class="text-white text-xs text-center font-semibold">Dilihat dari Mikroskop</p>
+                                </div>
+                            </div>
+                            <h5 class="font-bold text-xl text-red-700 mb-2 text-center">Otot Lurik (Rangka)</h5>
+                            <p class="text-sm text-gray-700 mb-4 flex-grow">Otot yang melekat pada rangka tubuh kita (daging). Memiliki garis-garis gelap terang (lurik) yang rapi.</p>
+                            <div class="mt-auto">
+                                <p class="text-xs bg-red-100 text-red-800 px-3 py-2 rounded-lg font-bold text-center border border-red-200">
+                                    <i class="fa-solid fa-brain mr-1"></i> Bekerja secara Sadar (Diperintah Otak)
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Otot Polos -->
+                        <div class="flex flex-col bg-white p-5 rounded-2xl shadow-sm border border-purple-100 hover:-translate-y-1 transition-transform">
+                            <div class="h-40 w-full mb-4 rounded-xl overflow-hidden border-2 border-purple-200 relative">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Smooth_muscle_-_longitudinal_section.jpg/400px-Smooth_muscle_-_longitudinal_section.jpg" crossorigin="anonymous" alt="Mikroskopis Otot Polos" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/300x200/f3e8ff/a855f7?text=Otot+Polos'">
+                                 <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/70 to-transparent p-2">
+                                    <p class="text-white text-xs text-center font-semibold">Dilihat dari Mikroskop</p>
+                                </div>
+                            </div>
+                            <h5 class="font-bold text-xl text-purple-700 mb-2 text-center">Otot Polos</h5>
+                            <p class="text-sm text-gray-700 mb-4 flex-grow">Selnya berbentuk gelendong tanpa garis lurik. Terdapat pada dinding organ dalam seperti lambung, usus, dan pembuluh darah.</p>
+                             <div class="mt-auto">
+                                <p class="text-xs bg-purple-100 text-purple-800 px-3 py-2 rounded-lg font-bold text-center border border-purple-200">
+                                    <i class="fa-solid fa-gears mr-1"></i> Bekerja Tidak Sadar (Otomatis)
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Otot Jantung -->
+                        <div class="flex flex-col bg-white p-5 rounded-2xl shadow-sm border border-pink-100 hover:-translate-y-1 transition-transform">
+                            <div class="h-40 w-full mb-4 rounded-xl overflow-hidden border-2 border-pink-200 relative">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Cardiac_muscle_-_longitudinal_section.jpg/400px-Cardiac_muscle_-_longitudinal_section.jpg" crossorigin="anonymous" alt="Mikroskopis Otot Jantung" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/300x200/fce7f3/ec4899?text=Otot+Jantung'">
+                                 <div class="absolute bottom-0 left-0 w-full bg-gradient-to-t from-black/70 to-transparent p-2">
+                                    <p class="text-white text-xs text-center font-semibold">Dilihat dari Mikroskop</p>
+                                </div>
+                            </div>
+                            <h5 class="font-bold text-xl text-pink-700 mb-2 text-center">Otot Jantung</h5>
+                            <p class="text-sm text-gray-700 mb-4 flex-grow">Hanya terdapat di Jantung. Berbentuk seperti otot lurik tapi bercabang-cabang membentuk anyaman yang kuat.</p>
+                             <div class="mt-auto">
+                                <p class="text-xs bg-pink-100 text-pink-800 px-3 py-2 rounded-lg font-bold text-center border border-pink-200">
+                                    <i class="fa-solid fa-heart-pulse mr-1"></i> Bekerja Tidak Sadar (Memompa tanpa henti)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB SIMULASI ==================== -->
+        <section id="tab-simulasi" class="fade-in hidden">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold text-indigo-800 title-font mb-4">Simulasi Interaktif</h2>
+                <p class="text-lg text-gray-600">Ayo bereksperimen! Klik tombol untuk melihat bagaimana tubuh kita bekerja.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Simulasi Otot -->
+                <div class="sim-card rounded-2xl p-6 flex flex-col items-center">
+                    <h3 class="text-2xl font-bold text-red-600 title-font mb-2 z-10">Cara Kerja Otot Lurik</h3>
+                    <p class="text-center text-sm text-gray-600 mb-6">Lihat apa yang terjadi pada otot lengan (bisep) saat kita menekuk dan meluruskan tangan.</p>
+                    
+                    <div class="relative w-full h-48 bg-blue-50 rounded-xl border-2 border-blue-200 flex items-center justify-center mb-6 overflow-hidden">
+                        <!-- Background Image Lengan -->
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Human_muscular_system_front.svg/300px-Human_muscular_system_front.svg.png" crossorigin="anonymous" class="absolute w-full h-auto opacity-10 object-cover z-0 mix-blend-multiply" alt="Background">
+                        
+                        <!-- Tulang Atas -->
+                        <div class="bone absolute top-1/2 -mt-2 left-4 w-1/2 h-4 z-10" style="transform-origin: left center;"></div>
+                        <!-- Otot -->
+                        <div id="sim-muscle" class="muscle relaxed absolute top-8 left-10 z-20 w-32 h-6 flex items-center justify-center text-white text-xs font-bold">Relaksasi</div>
+                        <!-- Tulang Bawah (bisa digerakkan) -->
+                        <div id="sim-arm-lower" class="bone hinge-joint absolute top-1/2 -mt-2 left-1/2 w-2/5 h-4 z-10" style="transform-origin: left center;"></div>
+                        <!-- Tangan -->
+                        <div id="sim-hand" class="absolute right-4 top-1/2 -mt-4 text-3xl text-yellow-500 hinge-joint z-10 flex items-center" style="transform-origin: -100px center;">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Hand_bones.png/150px-Hand_bones.png" crossorigin="anonymous" alt="Tulang Tangan" class="w-12 h-12 object-contain rotate-90 drop-shadow-md" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block'">
+                            <i class="fa-solid fa-hand-fist hidden"></i>
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-4">
+                        <button onclick="simulateMuscle('contract')" class="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-6 rounded-full shadow-lg transition-colors">
+                            Tekuk Lengan (Kontraksi)
+                        </button>
+                        <button onclick="simulateMuscle('relax')" class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-full shadow-lg transition-colors">
+                            Luruskan (Relaksasi)
+                        </button>
+                    </div>
+                    <p id="muscle-desc" class="mt-4 text-center font-semibold text-gray-700 min-h-[40px]">
+                        Saat santai, otot memanjang (relaksasi).
+                    </p>
+                </div>
+
+                <!-- Simulasi Sendi -->
+                <div class="sim-card rounded-2xl p-6 flex flex-col items-center">
+                    <h3 class="text-2xl font-bold text-green-600 title-font mb-2 z-10">Gerakan Sendi Peluru</h3>
+                    <p class="text-center text-sm text-gray-600 mb-6">Sendi peluru memungkinkan gerakan ke segala arah. Contohnya pada pangkal lengan (bahu).</p>
+                    
+                    <div class="relative w-full h-48 bg-green-50 rounded-xl border-2 border-green-200 flex items-center justify-center mb-6 overflow-hidden joint-container">
+                        <!-- Background Image Tulang Panggul/Bahu -->
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Pelvis_-_anterior_view.png/300px-Pelvis_-_anterior_view.png" crossorigin="anonymous" class="absolute left-[-20%] top-1/2 -translate-y-1/2 w-64 h-auto opacity-20 object-contain z-0 mix-blend-multiply" alt="Background Pelvis">
+
+                        <!-- Mangkok Sendi -->
+                        <div class="absolute left-1/4 top-1/2 -mt-8 w-16 h-16 bg-gray-300 rounded-l-full border-4 border-gray-400 z-10 shadow-inner" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Spongy_bone.jpg/200px-Spongy_bone.jpg'); background-blend-mode: luminosity; background-size: cover;"></div>
+                        <!-- Tulang dengan kepala sendi -->
+                        <div id="sim-ball-joint" class="absolute left-1/4 top-1/2 -mt-6 ml-8 w-40 h-12 flex items-center ball-joint z-20" style="transform-origin: 12px center;">
+                            <div class="w-12 h-12 bg-white border-4 border-gray-400 rounded-full flex-shrink-0 relative -left-2 shadow-sm" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Spongy_bone.jpg/200px-Spongy_bone.jpg'); background-blend-mode: luminosity; background-size: cover;"></div>
+                            <div class="h-6 flex-grow bg-white border-y-4 border-r-4 border-gray-400 rounded-r-xl" style="background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Spongy_bone.jpg/200px-Spongy_bone.jpg'); background-blend-mode: luminosity; background-size: cover;"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex space-x-4">
+                        <button onclick="toggleJointAnimation()" id="btn-joint" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-6 rounded-full shadow-lg transition-colors">
+                            <i class="fa-solid fa-play mr-2"></i> Putar Sendi
+                        </button>
+                    </div>
+                     <p class="mt-4 text-center font-semibold text-gray-700">
+                        Perhatikan bagaimana bonggol tulang bisa berputar bebas di dalam mangkuk sendi!
+                    </p>
+                </div>
+
+                <!-- Simulasi Tulang Punggung -->
+                <div class="sim-card rounded-2xl p-6 flex flex-col items-center md:col-span-2">
+                     <h3 class="text-2xl font-bold text-blue-600 title-font mb-2">Pentingnya Postur Tubuh (Tulang Belakang)</h3>
+                     <p class="text-center text-sm text-gray-600 mb-6">Rangka kita membentuk postur. Klik untuk melihat efek kebiasaan duduk dari anatomi aslinya.</p>
+                     
+                     <div class="flex flex-col md:flex-row w-full justify-around items-stretch mb-6 bg-white p-4 rounded-xl gap-4">
+                        <div class="flex-1 text-center cursor-pointer p-4 rounded-xl border border-gray-100 hover:bg-blue-50 hover:border-blue-300 hover:shadow-md transition-all group flex flex-col items-center justify-between" onclick="changePosture('good')">
+                            <div class="h-48 w-full flex items-center justify-center mb-3 bg-gray-50 rounded-lg overflow-hidden border border-gray-200">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Human_vertebral_column_-_side_view.png/300px-Human_vertebral_column_-_side_view.png" crossorigin="anonymous" alt="Tulang Belakang Normal" class="h-full w-auto object-contain p-2 group-hover:scale-110 transition-transform duration-300" onerror="this.src='https://placehold.co/150x200/dcfce7/166534?text=Tulang+Normal'">
+                            </div>
+                            <h4 class="font-bold text-green-700 bg-green-100 border border-green-200 w-full py-2 rounded-lg">Postur Normal</h4>
+                        </div>
+                        <div class="flex-1 text-center cursor-pointer p-4 rounded-xl border border-gray-100 hover:bg-orange-50 hover:border-orange-300 hover:shadow-md transition-all group flex flex-col items-center justify-between" onclick="changePosture('bad1')">
+                            <div class="h-48 w-full flex items-center justify-center mb-3 bg-gray-50 rounded-lg overflow-hidden border border-gray-200">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Osteoporosis_kyphosis.png/300px-Osteoporosis_kyphosis.png" crossorigin="anonymous" alt="Kifosis" class="h-full w-auto object-contain p-2 group-hover:scale-110 transition-transform duration-300" onerror="this.src='https://placehold.co/150x200/ffedd5/c2410c?text=Kifosis'">
+                            </div>
+                            <h4 class="font-bold text-orange-700 bg-orange-100 border border-orange-200 w-full py-2 rounded-lg">Kifosis (Bungkuk)</h4>
+                        </div>
+                        <div class="flex-1 text-center cursor-pointer p-4 rounded-xl border border-gray-100 hover:bg-red-50 hover:border-red-300 hover:shadow-md transition-all group flex flex-col items-center justify-between" onclick="changePosture('bad2')">
+                             <div class="h-48 w-full flex items-center justify-center mb-3 bg-gray-50 rounded-lg overflow-hidden border border-gray-200">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Scoliosis_AP_X-ray.jpg/300px-Scoliosis_AP_X-ray.jpg" crossorigin="anonymous" alt="Skoliosis X-Ray" class="h-full w-full object-cover group-hover:scale-110 transition-transform duration-300 mix-blend-multiply" onerror="this.src='https://placehold.co/150x200/fee2e2/b91c1c?text=Skoliosis'">
+                            </div>
+                            <h4 class="font-bold text-red-700 bg-red-100 border border-red-200 w-full py-2 rounded-lg">Skoliosis (Bengkok)</h4>
+                        </div>
+                     </div>
+                     <div id="posture-desc" class="w-full bg-blue-100 text-blue-800 p-4 rounded-lg text-center font-semibold border border-blue-200">
+                         Pilih gambar postur di atas untuk melihat penjelasannya. Duduklah dengan tegak agar tulang belakangmu tetap sehat!
+                     </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== TAB KUIS ==================== -->
+        <section id="tab-kuis" class="fade-in hidden">
+            
+            <!-- Quiz Start Screen -->
+            <div id="quiz-start" class="text-center max-w-2xl mx-auto bg-white p-10 rounded-3xl shadow-xl">
+                <div class="text-8xl text-yellow-400 mb-6 bounce-hover inline-block">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h2 class="text-4xl font-bold text-indigo-800 title-font mb-4">Tantangan Juara IPAS!</h2>
+                <p class="text-lg text-gray-600 mb-8">Uji pengetahuanmu tentang Rangka, Sendi, dan Otot. Ada 15 pertanyaan menantang menunggumu. Siap menjadi juara?</p>
+                <button onclick="startQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xl font-bold py-4 px-10 rounded-full shadow-lg transition-transform transform hover:scale-105">
+                    Mulai Kuis Sekarang! <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+
+            <!-- Quiz Active Screen -->
+            <div id="quiz-active" class="hidden max-w-3xl mx-auto">
+                
+                <!-- Progress Bar -->
+                <div class="mb-6 bg-white p-4 rounded-2xl shadow-sm flex items-center justify-between">
+                    <span id="quiz-progress-text" class="font-bold text-indigo-700">Soal 1 dari 15</span>
+                    <div class="w-2/3 bg-gray-200 rounded-full h-3 ml-4">
+                        <div id="quiz-progress-bar" class="bg-indigo-600 h-3 rounded-full transition-all duration-300" style="width: 6.66%;"></div>
+                    </div>
+                </div>
+
+                <!-- Question Area -->
+                <div class="bg-white p-8 rounded-3xl shadow-lg">
+                    <h3 id="question-text" class="text-2xl font-bold text-gray-800 mb-6 leading-relaxed">
+                        Pertanyaan akan muncul di sini...
+                    </h3>
+                    
+                    <div id="options-container" class="flex flex-col space-y-3">
+                        <!-- Options injected by JS -->
+                    </div>
+
+                    <div class="mt-8 flex justify-between items-center h-12">
+                        <div id="feedback-area" class="font-bold text-lg rounded-lg px-4 py-2 hidden">
+                            <!-- Feedback injected by JS -->
+                        </div>
+                        <button id="btn-next-question" onclick="nextQuestion()" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-full shadow transition-colors ml-auto">
+                            Selanjutnya <i class="fa-solid fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Result Screen -->
+            <div id="quiz-result" class="hidden text-center max-w-2xl mx-auto bg-white p-10 rounded-3xl shadow-xl">
+                <div id="result-icon" class="text-8xl mb-6 inline-block fade-in">
+                    <!-- Icon based on score -->
+                </div>
+                <h2 id="result-title" class="text-4xl font-bold title-font mb-2">Selesai!</h2>
+                <p class="text-gray-600 mb-6">Kamu telah menyelesaikan kuis Sistem Gerak.</p>
+                
+                <div class="bg-gray-100 rounded-2xl p-6 mb-8 inline-block shadow-inner">
+                    <p class="text-sm text-gray-500 font-bold uppercase tracking-wider mb-1">Skor Akhir Kamu</p>
+                    <div class="text-6xl font-black text-indigo-600 title-font">
+                        <span id="final-score">0</span><span class="text-3xl text-gray-400">/100</span>
+                    </div>
+                    <p id="result-detail" class="mt-2 text-indigo-800 font-semibold">Menjawab benar X dari 15 soal.</p>
+                </div>
+
+                <p id="result-message" class="text-xl font-semibold mb-8 px-4"></p>
+
+                <div class="flex flex-col sm:flex-row justify-center space-y-3 sm:space-y-0 sm:space-x-4">
+                    <button onclick="switchTab('materi')" class="border-2 border-indigo-600 text-indigo-600 hover:bg-indigo-50 font-bold py-3 px-8 rounded-full transition-colors">
+                        Pelajari Materi Lagi
+                    </button>
+                    <button onclick="startQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-colors">
+                        Ulangi Kuis
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container mx-auto px-4 text-center">
+            <p class="font-semibold">Media Pembelajaran Interaktif IPAS Kelas 6</p>
+            <p class="text-gray-400 text-sm mt-1">Materi: Rangka, Sendi, dan Otot | PKBM Tunas Ilmu (Paket A)</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- TAB NAVIGATION LOGIC ---
+        function switchTab(tabId) {
+            // Hide all tabs
+            document.getElementById('tab-materi').classList.add('hidden');
+            document.getElementById('tab-simulasi').classList.add('hidden');
+            document.getElementById('tab-kuis').classList.add('hidden');
+            
+            // Remove active state from all buttons
+            document.getElementById('btn-materi').classList.remove('active', 'text-white');
+            document.getElementById('btn-materi').classList.add('text-indigo-100');
+            document.getElementById('btn-simulasi').classList.remove('active', 'text-white');
+            document.getElementById('btn-simulasi').classList.add('text-indigo-100');
+            document.getElementById('btn-kuis').classList.remove('active', 'text-white');
+            document.getElementById('btn-kuis').classList.add('text-indigo-100');
+
+            // Show selected tab
+            document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+            
+            // Set active state to clicked button
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.add('active', 'text-white');
+            activeBtn.classList.remove('text-indigo-100');
+
+            // Reset quiz view if switching away from it while active
+            if(tabId !== 'kuis') {
+                resetQuizView();
+            }
+        }
+
+        // --- SIMULATION LOGIC ---
+        
+        // Muscle Simulation
+        function simulateMuscle(action) {
+            const muscle = document.getElementById('sim-muscle');
+            const lowerArm = document.getElementById('sim-arm-lower');
+            const hand = document.getElementById('sim-hand');
+            const desc = document.getElementById('muscle-desc');
+
+            if (action === 'contract') {
+                muscle.classList.remove('relaxed');
+                muscle.classList.add('contracted');
+                muscle.innerHTML = 'Kontraksi';
+                
+                // Animate arm bending
+                lowerArm.style.transform = 'rotate(-70deg)';
+                hand.style.transform = 'translate(-20px, -60px) rotate(-70deg)';
+                
+                desc.innerHTML = '<span class="text-red-600">Otot memendek dan menegang (kontraksi), menarik tulang lengan bawah ke atas.</span>';
+            } else {
+                muscle.classList.remove('contracted');
+                muscle.classList.add('relaxed');
+                muscle.innerHTML = 'Relaksasi';
+                
+                // Animate arm relaxing
+                lowerArm.style.transform = 'rotate(0deg)';
+                hand.style.transform = 'translate(0px, 0px) rotate(0deg)';
+                
+                desc.innerHTML = '<span class="text-blue-600">Otot memanjang dan mengendur (relaksasi), lengan kembali lurus.</span>';
+            }
+        }
+
+        // Joint Simulation
+        let isJointRotating = false;
+        function toggleJointAnimation() {
+            const joint = document.getElementById('sim-ball-joint');
+            const btn = document.getElementById('btn-joint');
+            
+            if(isJointRotating) {
+                joint.classList.remove('rotating');
+                btn.innerHTML = '<i class="fa-solid fa-play mr-2"></i> Putar Sendi';
+                btn.classList.replace('bg-red-500', 'bg-green-500');
+                btn.classList.replace('hover:bg-red-600', 'hover:bg-green-600');
+            } else {
+                joint.classList.add('rotating');
+                btn.innerHTML = '<i class="fa-solid fa-stop mr-2"></i> Hentikan';
+                btn.classList.replace('bg-green-500', 'bg-red-500');
+                btn.classList.replace('hover:bg-green-600', 'hover:bg-red-600');
+            }
+            isJointRotating = !isJointRotating;
+        }
+
+        // Posture Simulation
+        function changePosture(type) {
+            const descArea = document.getElementById('posture-desc');
+            
+            if(type === 'good') {
+                descArea.className = "w-full p-4 rounded-lg text-center font-bold bg-green-100 text-green-800 fade-in";
+                descArea.innerHTML = "<i class='fa-solid fa-circle-check mr-2'></i> Posisi Baik! Tulang belakang dalam posisi tegak alami. Organ dalam tubuh berfungsi optimal.";
+            } else if (type === 'bad1') {
+                descArea.className = "w-full p-4 rounded-lg text-center font-bold bg-red-100 text-red-800 fade-in";
+                descArea.innerHTML = "<i class='fa-solid fa-triangle-exclamation mr-2'></i> Kifosis! Kebiasaan membungkuk membuat tulang belakang melengkung ke belakang. Bisa menyebabkan sakit punggung.";
+            } else if (type === 'bad2') {
+                descArea.className = "w-full p-4 rounded-lg text-center font-bold bg-red-100 text-red-800 fade-in";
+                descArea.innerHTML = "<i class='fa-solid fa-triangle-exclamation mr-2'></i> Skoliosis! Sering duduk miring (misal bawa tas berat sebelah) membuat tulang bengkok ke samping.";
+            }
+        }
+
+        const quizData = [
+            {
+                question: "Apa fungsi utama rangka dalam tubuh manusia?",
+                options: ["Menghasilkan energi", "Mencerna makanan", "Memberikan bentuk dan dukungan tubuh", "Memompa darah"],
+                correct: 2,
+                explanation: "Rangka berfungsi memberi bentuk, menopang tubuh, melindungi organ, dan tempat melekatnya otot."
+            },
+            {
+                question: "Bagian rangka yang berfungsi melindungi otak adalah...",
+                options: ["Tulang rusuk", "Tulang tengkorak", "Tulang panggul", "Tulang belakang"],
+                correct: 1,
+                explanation: "Tulang tengkorak sangat keras dan berfungsi melindungi otak kita."
+            },
+            {
+                question: "Organ vital seperti jantung dan paru-paru dilindungi oleh...",
+                options: ["Rangka anggota gerak", "Tulang tengkorak", "Tulang rusuk", "Tulang leher"],
+                correct: 2,
+                explanation: "Tulang rusuk dan tulang dada membentuk rongga yang melindungi organ dalam di area dada."
+            },
+            {
+                question: "Apa yang dimaksud dengan sendi?",
+                options: ["Bagian otot yang keras", "Tempat bertemunya dua tulang atau lebih", "Pusat sistem saraf", "Saluran darah dalam tulang"],
+                correct: 1,
+                explanation: "Sendi adalah penghubung antar tulang yang memungkinkan tubuh kita kaku menjadi bisa digerakkan."
+            },
+            {
+                question: "Sendi yang terdapat pada siku dan lutut yang hanya memungkinkan gerakan satu arah disebut...",
+                options: ["Sendi peluru", "Sendi putar", "Sendi pelana", "Sendi engsel"],
+                correct: 3,
+                explanation: "Seperti engsel pintu, sendi pada lutut dan siku hanya bisa ditekuk ke satu arah."
+            },
+            {
+                question: "Sendi peluru memungkinkan gerakan ke segala arah. Di manakah contoh sendi ini berada?",
+                options: ["Pangkal lengan (bahu)", "Pergelangan tangan", "Tulang leher", "Jari-jari tangan"],
+                correct: 0,
+                explanation: "Bahu kita memiliki sendi peluru, sehingga lengan bisa diputar bebas ke segala arah."
+            },
+            {
+                question: "Alat gerak aktif pada tubuh manusia yang dapat menarik tulang adalah...",
+                options: ["Sendi", "Rangka", "Otot", "Kulit"],
+                correct: 2,
+                explanation: "Otot adalah alat gerak aktif karena dapat berkontraksi dan berelaksasi untuk menggerakkan tulang."
+            },
+            {
+                question: "Bagaimana cara kerja otot saat kita menekuk lengan?",
+                options: ["Otot berelaksasi dan memanjang", "Otot berkontraksi dan memendek", "Otot diam saja", "Otot putus"],
+                correct: 1,
+                explanation: "Saat menekuk lengan, otot bisep berkontraksi (memendek dan menegang) untuk menarik tulang lengan bawah."
+            },
+            {
+                question: "Otot yang melekat pada rangka tubuh kita dan bekerja secara sadar (sesuai perintah kita) adalah...",
+                options: ["Otot polos", "Otot jantung", "Otot lurik (rangka)", "Otot syaraf"],
+                correct: 2,
+                explanation: "Otot lurik menempel pada tulang dan kita bisa mengendalikannya secara sadar, misalnya saat ingin berjalan."
+            },
+            {
+                question: "Otot yang bekerja memompa darah tanpa henti tanpa kita sadari adalah...",
+                options: ["Otot jantung", "Otot lurik", "Otot lengan", "Otot polos"],
+                correct: 0,
+                explanation: "Otot jantung bekerja secara otomatis terus menerus memompa darah sepanjang hidup kita."
+            },
+            {
+                question: "Otot polos biasanya terdapat pada organ bagian mana?",
+                options: ["Tulang paha", "Organ dalam seperti lambung dan usus", "Wajah", "Jari tangan"],
+                correct: 1,
+                explanation: "Otot polos menyusun organ-organ dalam seperti saluran pencernaan dan bekerja di luar kesadaran."
+            },
+            {
+                question: "Sendi yang memungkinkan kepala kita menoleh ke kiri dan ke kanan adalah...",
+                options: ["Sendi engsel", "Sendi pelana", "Sendi putar", "Sendi geser"],
+                correct: 2,
+                explanation: "Sendi putar antara tulang leher dan tengkorak memungkinkan gerakan memutar kepala."
+            },
+            {
+                question: "Kelainan tulang belakang yang membengkok ke samping (kiri atau kanan) disebut...",
+                options: ["Kifosis", "Lordosis", "Skoliosis", "Osteoporosis"],
+                correct: 2,
+                explanation: "Skoliosis biasanya disebabkan karena kebiasaan posisi duduk yang miring atau sering membawa beban berat di satu sisi."
+            },
+            {
+                question: "Sistem gerak manusia terdiri dari kerja sama tiga komponen utama, yaitu...",
+                options: ["Jantung, Paru-paru, Darah", "Rangka, Sendi, Otot", "Otak, Saraf, Sumsum", "Kulit, Daging, Tulang"],
+                correct: 1,
+                explanation: "Gerakan tubuh terjadi karena adanya tulang (rangka) sebagai alat gerak pasif yang dihubungkan oleh sendi dan digerakkan oleh otot (alat gerak aktif)."
+            },
+            {
+                question: "Untuk menjaga kesehatan tulang dan otot, hal yang paling baik dilakukan adalah...",
+                options: ["Tidur sepanjang hari", "Duduk membungkuk saat belajar", "Makan makanan bergizi dan berolahraga teratur", "Hanya makan daging saja"],
+                correct: 2,
+                explanation: "Olahraga teratur memperkuat otot, sedangkan makanan bergizi (kalsium, vitamin D) menyehatkan tulang."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hasAnswered = false;
+
+        // Shuffle questions array to make it dynamic
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function resetQuizView() {
+            document.getElementById('quiz-start').classList.remove('hidden');
+            document.getElementById('quiz-active').classList.add('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+        }
+
+        function startQuiz() {
+            // Reset variables
+            currentQuestionIndex = 0;
+            score = 0;
+            // Optionally shuffle (uncomment to enable)
+            // shuffleArray(quizData); 
+            
+            document.getElementById('quiz-start').classList.add('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            document.getElementById('quiz-active').classList.remove('hidden');
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            const q = quizData[currentQuestionIndex];
+            
+            // Update UI
+            document.getElementById('quiz-progress-text').innerText = `Soal ${currentQuestionIndex + 1} dari ${quizData.length}`;
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${progressPercentage}%`;
+            
+            document.getElementById('question-text').innerText = `${currentQuestionIndex + 1}. ${q.question}`;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            // Generate option buttons
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left bg-gray-50 p-4 rounded-xl text-lg font-medium text-gray-700 shadow-sm';
+                btn.innerHTML = `<span class="inline-block w-8 h-8 bg-white rounded-full text-center leading-8 mr-3 font-bold border border-gray-300 shadow-sm">${String.fromCharCode(65 + index)}</span> ${opt}`;
+                btn.onclick = () => selectAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Hide feedback and next button
+            document.getElementById('feedback-area').classList.add('hidden');
+            document.getElementById('btn-next-question').classList.add('hidden');
+        }
+
+        function selectAnswer(selectedIndex, selectedButton) {
+            if (hasAnswered) return; // Prevent multiple clicks
+            hasAnswered = true;
+
+            const q = quizData[currentQuestionIndex];
+            const options = document.getElementById('options-container').children;
+            const feedbackArea = document.getElementById('feedback-area');
+            const nextBtn = document.getElementById('btn-next-question');
+
+            // Disable all buttons and show styling
+            for (let i = 0; i < options.length; i++) {
+                options[i].disabled = true;
+                options[i].classList.remove('hover:bg-indigo-100', 'cursor-pointer');
+                
+                if (i === q.correct) {
+                    options[i].classList.add('correct');
+                    // Add checkmark icon
+                    options[i].innerHTML += ' <i class="fa-solid fa-circle-check text-emerald-600 float-right mt-1 text-xl"></i>';
+                }
+            }
+
+            if (selectedIndex === q.correct) {
+                // Correct answer
+                score++;
+                feedbackArea.innerHTML = '<i class="fa-solid fa-star text-yellow-500 mr-2"></i> Hebat! Jawabanmu Benar.';
+                feedbackArea.className = 'font-bold text-lg rounded-lg px-4 py-2 bg-emerald-100 text-emerald-800 flex items-center fade-in';
+            } else {
+                // Wrong answer
+                selectedButton.classList.add('wrong');
+                selectedButton.innerHTML += ' <i class="fa-solid fa-circle-xmark text-red-600 float-right mt-1 text-xl"></i>';
+                feedbackArea.innerHTML = `<i class="fa-solid fa-circle-info text-blue-500 mr-2"></i> <b>Kurang tepat.</b> ${q.explanation}`;
+                feedbackArea.className = 'font-bold text-sm md:text-base rounded-lg px-4 py-2 bg-red-50 text-red-800 flex items-start fade-in border border-red-200';
+            }
+
+            // Show feedback and next button
+            feedbackArea.classList.remove('hidden');
+            nextBtn.classList.remove('hidden');
+            
+            // Change button text if it's the last question
+            if(currentQuestionIndex === quizData.length - 1) {
+                nextBtn.innerHTML = 'Lihat Hasil <i class="fa-solid fa-flag-checkered ml-1"></i>';
+                nextBtn.classList.replace('bg-indigo-600', 'bg-green-600');
+                nextBtn.classList.replace('hover:bg-indigo-700', 'hover:bg-green-700');
+            } else {
+                nextBtn.innerHTML = 'Selanjutnya <i class="fa-solid fa-chevron-right ml-1"></i>';
+                nextBtn.classList.replace('bg-green-600', 'bg-indigo-600');
+                nextBtn.classList.replace('hover:bg-green-700', 'hover:bg-indigo-700');
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-active').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            
+            // Calculate final score (0-100)
+            const finalScore = Math.round((score / quizData.length) * 100);
+            
+            // Animate score counter
+            const scoreElement = document.getElementById('final-score');
+            let currentDisplayScore = 0;
+            const timer = setInterval(() => {
+                scoreElement.innerText = currentDisplayScore;
+                if(currentDisplayScore >= finalScore) {
+                    clearInterval(timer);
+                    scoreElement.innerText = finalScore;
+                } else {
+                    currentDisplayScore += (finalScore > 50 ? 2 : 1);
+                }
+            }, 20);
+
+            document.getElementById('result-detail').innerText = `Menjawab benar ${score} dari ${quizData.length} soal.`;
+
+            const iconArea = document.getElementById('result-icon');
+            const messageArea = document.getElementById('result-message');
+
+            if (finalScore === 100) {
+                iconArea.innerHTML = '<i class="fa-solid fa-medal text-yellow-400 drop-shadow-lg"></i>';
+                messageArea.innerHTML = "Sempurna! Kamu adalah ahli Sistem Gerak!";
+                messageArea.className = "text-xl font-bold mb-8 px-4 text-emerald-600";
+            } else if (finalScore >= 80) {
+                iconArea.innerHTML = '<i class="fa-solid fa-thumbs-up text-blue-500 drop-shadow-lg"></i>';
+                messageArea.innerHTML = "Luar Biasa! Pemahamanmu sangat bagus.";
+                messageArea.className = "text-xl font-bold mb-8 px-4 text-blue-600";
+            } else if (finalScore >= 60) {
+                iconArea.innerHTML = '<i class="fa-regular fa-face-smile text-green-500 drop-shadow-lg"></i>';
+                messageArea.innerHTML = "Bagus! Coba pelajari lagi sedikit materi yang belum paham ya.";
+                messageArea.className = "text-xl font-bold mb-8 px-4 text-green-600";
+            } else {
+                iconArea.innerHTML = '<i class="fa-solid fa-book text-orange-400 drop-shadow-lg"></i>';
+                messageArea.innerHTML = "Jangan menyerah! Ayo baca materinya lagi dan coba kuisnya kembali.";
+                messageArea.className = "text-xl font-bold mb-8 px-4 text-orange-600";
+            }
+        }
+    </script>
+</body>
+</html>
